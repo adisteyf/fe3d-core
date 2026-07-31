@@ -8,7 +8,7 @@ int main() {
     .out_fd = stdout
   };
 
-  FeRender render = fe_render_create(&render_desc);
+  FeRender render = fe_create_render(&render_desc);
   FeRenderAPI ferapi = fe_renderapi_version();
 
   char *_data = malloc(16);
@@ -21,7 +21,7 @@ int main() {
   FeBuffer buffer = fe_create_buffer(render, &buffer_desc);
 
   free(_data);
-  fe_free_buffer(render, buffer);
-  fe_render_free(render);
+  fe_destroy_buffer(render, buffer);
+  fe_destroy_render(render);
   return 0;
 }

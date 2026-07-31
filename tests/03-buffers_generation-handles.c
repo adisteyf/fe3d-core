@@ -8,7 +8,7 @@ int main() {
     .out_fd = stdout
   };
 
-  FeRender render = fe_render_create(&render_desc);
+  FeRender render = fe_create_render(&render_desc);
   float vertices[] = { 0.0f, 1.0f };
   FeBufferDesc buffer_desc = {
     .size = sizeof(vertices),
@@ -18,15 +18,15 @@ int main() {
 
   FeBuffer old_buf = fe_create_buffer(render, &buffer_desc);
   printf("old: i=%u gen=%u\n", fe_object_index(old_buf), fe_object_generation(old_buf));
-  fe_free_buffer(render, old_buf);
+  fe_destroy_buffer(render, old_buf);
 
   FeBuffer new_buf = fe_create_buffer(render, &buffer_desc);
   printf("new: i=%u gen=%u\n", fe_object_index(new_buf), fe_object_generation(new_buf));
-  fe_free_buffer(render, new_buf);
+  fe_destroy_buffer(render, new_buf);
 
   assert(fe_object_index(old_buf) == fe_object_index(new_buf));
   assert(fe_object_generation(old_buf) != fe_object_generation(new_buf));
 
-  fe_render_free(render);
+  fe_destroy_render(render);
   return 0;
 }

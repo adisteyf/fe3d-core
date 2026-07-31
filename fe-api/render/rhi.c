@@ -92,7 +92,7 @@ FeRender fe_render_init(const FeRInitDesc *desc) {
   return (FeContext*)ctx;
 }*/
 
-FeRender fe_render_create(FeRenderDesc *desc)
+FeRender fe_create_render(FeRenderDesc *desc)
 {
   FeRenderImpl *impl = malloc(sizeof(FeRenderImpl));
   FeRender r = (FeRender)impl;
@@ -132,7 +132,7 @@ FeRender fe_render_create(FeRenderDesc *desc)
   return r;
 }
 
-void fe_render_free(FeRender _ctx)
+void fe_destroy_render(FeRender _ctx)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
 
@@ -223,7 +223,7 @@ void fe_bind_vertex_buffer(FeCmdBuffer *cmd, FeBuffer buf)
   push_cmd(cmd, c);
 }
 
-void fe_free_buffer(FeRender _ctx, FeBuffer buf)
+void fe_destroy_buffer(FeRender _ctx, FeBuffer buf)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
   if (fe_check_buffer(_ctx, buf) != FE_OK) {

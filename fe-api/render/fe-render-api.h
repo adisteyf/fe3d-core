@@ -19,7 +19,9 @@
 } FeContext;*/
 
 typedef uint64_t FeBuffer;
-typedef uint32_t FePipeline;
+typedef uint64_t FeCmdEncoder;
+typedef uint64_t FePipeline;
+typedef uint64_t FeRenderEncoder;
 
 #define FER_API_MAJOR 0
 #define FER_API_MINOR 1
@@ -47,14 +49,14 @@ FeRenderAPI (*fe_renderapi_version)(void);
  */
 
 typedef uint64_t FeRender;
-FeRender fe_render_create(FeRenderDesc *desc);
+FeRender fe_create_render(FeRenderDesc *desc);
 void *fe_get_render_logfd(FeRender render);
 
 /**
  * @brief destroys context
  * @see fe_init
  */
-void       fe_render_free(FeRender);
+void       fe_destroy_render(FeRender);
 
 typedef enum {
   FE_VERTEX_BUFFER,
@@ -73,7 +75,7 @@ typedef struct {
 
 /* create tier */
 FeBuffer fe_create_buffer(FeRender, const FeBufferDesc *);
-void fe_free_buffer(FeRender, FeBuffer);
+void fe_destroy_buffer(FeRender, FeBuffer);
 
 typedef enum {
   FE_SHADER_CODE_TYPE_GLSL,
@@ -149,12 +151,55 @@ typedef struct {
 	};
 } FeCmd;
 
+/* TODO: move it to Impl */
 typedef struct {
 	FeCmd *data;
   FeRender render;
 	uint32_t count;
 	uint32_t capacity;
 } FeCmdBuffer;
+
+typedef enum {
+  FER_LOADOP_CLEAR
+} FeRenderPassColorAttachmentLoadOp;
+
+typedef struct {
+  FeRenderPassColorAttachmentLoadOp load_op;
+  float clear_color[4];
+} FeRenderPassColorAttachment;
+
+typedef struct {
+  FeRenderPassColorAttachment *color_attachments;
+  uint64_t color_attachment_count;
+} FeRenderPassDesc;
+
+typedef struct {
+  uint64_t width,height;
+} FeViewport;
+
+typedef struct {
+  uint64_t x,y,width,height;
+} FeRect2D;
+
+typedef struct {
+  FeBuffer buffer;
+  uint64_t offset;
+} FeBufferBinding;
+
+typedef struct {
+  FePipeline pipeline;
+  FeBufferBinding *vertex_buffers;
+  uint64_t vertex_buffer_count,vertex_count;
+} FeDrawDesc;
+
+FeCmdEncoder fe_enc_begin(FeRender);
+FeCmdBuffer *fe_cmd_begin(FeRender);
+void fe_cmd_submit(FeCmdEncoder);
+void fe_render_set_viewport(FeRenderEncoder, FeViewport*);
+void fe_render_set_scissor(FeRenderEncoder, FeRect2D*);
+void fe_render_draw(FeRenderEncoder, FeDrawDesc*);
+void fe_render_end(FeRenderEncoder);
+void fe_surface_present(FeRender);
 
 /* window tier */
 /**
@@ -163,24 +208,17 @@ typedef struct {
  */
 int fe_window_isclosed(FeRender);
 
-/* API begin */
-FeCmdBuffer *fe_cmd_begin(FeRender);
-void         fe_cmd_end(FeCmdBuffer *);
+FeRenderEncoder fe_cmd_begin_render_pass(FeCmdEncoder, FeRenderPassDesc*);
+void         fe_cmd_end(FeCmdEncoder);
 
 /**
- * @brief sumbits @ref FeCmdBuffer to GPU
- * submits command buffer to GPU & destroys @ref FeCmdBuffer
+ * @brief sumbits @ref FeCmdEncoder to GPU
+ * submits command buffer to GPU & destroys @ref FeCmdEncoder
  */
 void         (*fe_submit)(FeRender, FeCmdBuffer *);
 void         (*fe_execute)(FeRender, FeCmd *);
 
 /* DSL */
-void fe_begin_pass(FeCmdBuffer *, const FePassDesc *);
-void fe_end_pass(FeCmdBuffer *);
-void fe_bind_pipeline(FeCmdBuffer *, FePipeline);
-void fe_bind_vertex_buffer(FeCmdBuffer *, FeBuffer);
-void fe_draw(FeCmdBuffer *, uint32_t vertex_count);
-
 #define fe_pass(cmd, desc) \
 	for (int _fe_pass__i = (fe_begin_pass(cmd, desc), 0); !_fe_pass__i; fe_end_pass(cmd), _fe_pass__i++)
 

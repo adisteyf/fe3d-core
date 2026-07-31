@@ -9,12 +9,12 @@ int main() {
     .out_fd = stdout
   };
 
-  FeRender render = fe_render_create(&render_desc);
+  FeRender render = fe_create_render(&render_desc);
   FeRenderAPI ferapi = fe_renderapi_version();
 
   printf("%s\n%s\nv%d.%d.%d\n",
       ferapi.api_name, ferapi.desc, ferapi.version.major, ferapi.version.minor, ferapi.version.patch);
 
-  fe_render_free(render);
+  fe_destroy_render(render);
   return 0;
 }

@@ -2,27 +2,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+const uint32_t WINDOW_WIDTH = 800;
+const uint32_t WINDOW_HEIGHT = 600;
+
 int main()
 {
-  //FeBackends febs = {0};
   FeRenderDesc render_desc = {
     .out_fd = stdout,
     .path = "./libfer-backend_debugblank",
   };
 
-  FeRender render = fe_render_create(&render_desc);
-
-  /*if () {
-    printf("failed to load fe_render backend\n");
-    return -1;
-  }*/
-
-	/*FeRInitDesc init_desc = {
-		.feb = febs.render,
-  	.out_fd = stdout, / * stdout for logs * /
-  };
-	FeContext *ctx = fe_render_init(&init_desc);*/
-
+  FeRender render = fe_create_render(&render_desc);
 	float vertices[] = {
 		0.0f, 0.5f,
 	 -0.5f,-0.5f,
@@ -55,23 +45,42 @@ int main()
 	FePipeline pipeline = fe_create_pipeline(render, &pipeline_desc);
 
 	while (!fe_window_isclosed(render)) {
-		FeCmdBuffer *cmd = fe_cmd_begin(render);
-		FePassDesc pass = {
+		FeCmdEncoder cmd = fe_enc_begin(render);
+    FeRenderPassColorAttachment clear = {
+      .load_op = FER_LOADOP_CLEAR,
 			.clear_color = {0.1f, 0.1f, 0.2f, 1.0f},
+    };
+
+		FeRenderPassDesc pass = {
+      .color_attachments = &clear,
+      .color_attachment_count = 1
 		};
 
-		fe_pass(cmd, &pass) {
-			fe_bind_pipeline(cmd, pipeline);
-			fe_bind_vertex_buffer(cmd, vbuf);
-			fe_draw(cmd, 3);
-		}
+    FeRenderEncoder render_enc = fe_cmd_begin_render_pass(cmd, &pass);
 
-		fe_cmd_end(cmd);
-		fe_submit(render, cmd);
+		//fe_pass(cmd, &pass) {
+    fe_render_set_viewport(render_enc, &(FeViewport){WINDOW_WIDTH,WINDOW_HEIGHT});
+    fe_render_set_scissor(render_enc, &(FeRect2D){0,0,WINDOW_WIDTH,WINDOW_HEIGHT});
+
+    FeDrawDesc draw_desc = {
+      .pipeline = pipeline,
+      .vertex_buffers = &(FeBufferBinding){vbuf,0},
+      .vertex_buffer_count = 1,
+      .vertex_count = 3
+    };
+
+    fe_render_draw(render_enc, &draw_desc);
+    fe_render_end(render_enc);
+    fe_cmd_end(cmd);
+    fe_cmd_submit(cmd);
+    fe_surface_present(render);
+		//}
+
+		//fe_cmd_end(cmd);
+		//fe_submit(render, cmd);
 	}
 
-	fe_render_free(render);
-  //fe_free_backends(&febs);
+	fe_destroy_render(render);
 	return 0;
 }
 
