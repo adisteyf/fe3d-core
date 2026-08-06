@@ -80,6 +80,9 @@ int main()
 		//fe_submit(render, cmd);
 	}
 
+  fe_destroy_pipeline(render, pipeline);
+  fe_destroy_shader_module(render, shader);
+  fe_destroy_buffer(render, vbuf);
 	fe_destroy_render(render);
 	return 0;
 }

@@ -40,6 +40,16 @@ add_library(fe3d-core SHARED
   fe-api/engine.c
 )
 
+target_compile_options(fe3d-core PRIVATE
+  -g
+  -O0
+)
+
+target_compile_options(fer-backend_debugblank PRIVATE
+  -g
+  -O0
+)
+
 target_include_directories(dl-loader PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/dl-loader")
 target_link_libraries(fe3d-core dl-loader)
 

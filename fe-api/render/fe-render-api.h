@@ -64,7 +64,8 @@ typedef enum {
 } FeBufferUsage;
 
 typedef enum {
-  FE_TYPE_BUFFER
+  FE_TYPE_BUFFER,
+  FE_TYPE_SHADER_MODULE
 } FeRenderObjectType;
 
 typedef struct {
@@ -94,12 +95,14 @@ typedef struct {
   FeShaderCodeType type;
 } FeShaderModuleDesc;
 FeShaderModule fe_create_shader_module(FeRender, const FeShaderModuleDesc *);
+void fe_destroy_shader_module(FeRender, FeShaderModule);
 
 typedef struct {
 	FeShaderStageDesc vs,fs;
 } FePipelineDesc;
 
 FePipeline fe_create_pipeline(FeRender, const FePipelineDesc *);
+void fe_destroy_pipeline(FeRender, FePipeline);
 
 typedef enum {
 	FE_CMD_BEGIN_PASS,

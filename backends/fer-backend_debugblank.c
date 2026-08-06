@@ -1,5 +1,6 @@
 //#include "../fe-api/render/rhi.c"
 #include "../fe-api/render/rhi.h"
+#include <sys/types.h>
 
 
 FeRenderAPI fe_renderapi_version_debugblank(void)
@@ -42,6 +43,63 @@ fe_cmd_destroy_buffer(FeRenderImpl *nctx, FeCmd *c)
   __FEDL_LOG(nctx->logfd, "destroy buffer handle=%zu\n", c->destroy_buffer.h)
 }
 
+static inline void
+fe_cmd_create_shader_module(FeRenderImpl *nctx, FeCmd *c)
+{
+  FeShaderModule h = c->create_shader_module.h;
+  uint32_t ind = fe_object_index(h);
+
+  NullObject *b = &nctx->info->objects[ind];
+  FeRenderObject *obj = b->object;
+  const FeShaderModuleDesc *desc = &c->create_shader_module.desc;
+
+  char _type[99];
+  char *__type=_type;
+  switch (desc->type) {
+    case FE_SHADER_CODE_TYPE_SPIRV:
+      __type="FE_SHADER_CODE_TYPE_SPIRV";break;
+    case FE_SHADER_CODE_TYPE_GLSL:
+      __type="FE_SHADER_CODE_TYPE_GLSL";break;
+    default:
+      __type="???";
+  }
+
+  __FEDL_LOG(nctx->logfd, "create shader module handle=%zu code_size=%d type=%s code_p=%p\ncode=%s\n",
+      c->create_shader_module.h,
+      desc->code_size,
+      __type,
+      (void*)desc->code,
+      (char*)desc->code)
+}
+
+static inline void
+fe_cmd_destroy_shader_module(FeRenderImpl *nctx, FeCmd *c)
+{
+  FeShaderModule h = c->destroy_shader_module.h;
+  uint32_t ind = fe_object_index(h);
+
+  NullObject *b = &nctx->info->objects[ind];
+  FeRenderObject *obj = b->object;
+
+  char _type[99];
+  char *__type=_type;
+  switch (obj->shader_module.type) {
+    case FE_SHADER_CODE_TYPE_SPIRV:
+      __type="FE_SHADER_CODE_TYPE_SPIRV";break;
+    case FE_SHADER_CODE_TYPE_GLSL:
+      __type="FE_SHADER_CODE_TYPE_GLSL";break;
+    default:
+      __type="???";
+  }
+
+  __FEDL_LOG(nctx->logfd, "destroy shader module handle=%zu code_size=%d type=%s code_p=%p\n",//code=%s\n",
+      c->destroy_shader_module.h,
+      obj->shader_module.code_size,
+      __type,
+      (void*)obj->shader_module.code)
+      //(char*)obj->shader_module.code)
+}
+
 void fe_execute_debugblank(FeRender ctx, FeCmd *c)
 {
   FeRenderImpl *nctx = FE_GET_RENDER_IMPL(ctx);
@@ -62,6 +120,18 @@ case FE_CMD_BIND_VERTEX_BUFFER:
 case FE_CMD_DESTROY_BUFFER:
 {
   fe_cmd_destroy_buffer(nctx, c);
+  break;
+}
+
+case FE_CMD_CREATE_SHADER_MODULE:
+{
+  fe_cmd_create_shader_module(nctx, c);
+  break;
+}
+
+case FE_CMD_DESTROY_SHADER_MODULE:
+{
+  fe_cmd_destroy_shader_module(nctx, c);
   break;
 }
   }

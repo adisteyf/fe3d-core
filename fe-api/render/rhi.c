@@ -231,17 +231,16 @@ void fe_destroy_buffer(FeRender _ctx, FeBuffer buf)
     return;
   }
 
-  fe_free_object(ctx->info, buf);
-  NullObject *b = &ctx->info->objects[fe_object_index(buf)];
-  FeRenderObject *obj = b->object;
-  obj->buffer.size = 0;
-
   FeCmd c = {
     .type = FE_CMD_DESTROY_BUFFER
   };
 
   c.destroy_buffer.h = buf;
   fe_execute(_ctx, &c);
+  NullObject *b = &ctx->info->objects[fe_object_index(buf)];
+  FeRenderObject *obj = b->object;
+  obj->buffer.size = 0;
+  fe_free_object(ctx->info, buf);
 }
 
 FeShaderModule fe_create_shader_module(FeRender _ctx, const FeShaderModuleDesc *desc)
@@ -255,14 +254,15 @@ FeShaderModule fe_create_shader_module(FeRender _ctx, const FeShaderModuleDesc *
   FeBuffer h = fe_create_object(ctx->info);
   uint32_t id = fe_object_index(h);
   NullObject *b = &ctx->info->objects[id];
+  b->object = malloc(sizeof(FeRenderObject));
   FeRenderObject *obj = b->object;
+  __FEDL_LOG(ctx->logfd, "[INFO] got FeRenderObject h=%p", obj);
 
   obj->shader_module.type = desc->type;
   obj->shader_module.code_size = desc->code_size;
   obj->shader_module.code = malloc(obj->shader_module.code_size+1);
   memcpy(obj->shader_module.code, desc->code, desc->code_size);
 
-  __FEDL_LOG(ctx->logfd, "[INFO] create shader cmd id=%u code_size=%u\n", id, desc->code_size)
   FeCmd c = {
     .type = FE_CMD_CREATE_SHADER_MODULE,
   };
@@ -274,7 +274,7 @@ FeShaderModule fe_create_shader_module(FeRender _ctx, const FeShaderModuleDesc *
   return h;
 }
 
-void fe_free_shader_module(FeRender _ctx, FeShaderModule h)
+void fe_destroy_shader_module(FeRender _ctx, FeShaderModule h)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
   if (fe_check_buffer(_ctx, h) != FE_OK) {
@@ -282,15 +282,15 @@ void fe_free_shader_module(FeRender _ctx, FeShaderModule h)
     return;
   }
 
-  fe_free_object(ctx->info, h);
-  NullObject *b = &ctx->info->objects[fe_object_index(h)];
-  FeRenderObject *obj = b->object;
-  obj->buffer.size = 0;
-
   FeCmd c = {
     .type = FE_CMD_DESTROY_SHADER_MODULE
   };
 
   c.destroy_shader_module.h = h;
   fe_execute(_ctx, &c);
+  NullObject *b = &ctx->info->objects[fe_object_index(h)];
+  FeRenderObject *obj = b->object;
+  obj->shader_module.code_size = 0;
+  free(obj->shader_module.code);
+  fe_free_object(ctx->info, h);
 }
