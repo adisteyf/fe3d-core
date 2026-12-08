@@ -256,7 +256,7 @@ FeShaderModule fe_create_shader_module(FeRender _ctx, const FeShaderModuleDesc *
   NullObject *b = &ctx->info->objects[id];
   b->object = malloc(sizeof(FeRenderObject));
   FeRenderObject *obj = b->object;
-  __FEDL_LOG(ctx->logfd, "[INFO] got FeRenderObject h=%p", obj);
+  __FEDL_LOG(ctx->logfd, "[INFO] got FeRenderObject h=%p\n", obj);
 
   obj->shader_module.type = desc->type;
   obj->shader_module.code_size = desc->code_size;

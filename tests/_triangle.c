@@ -44,8 +44,8 @@ int main()
 	};
 	FePipeline pipeline = fe_create_pipeline(render, &pipeline_desc);
 
-	while (!fe_window_isclosed(render)) {
-		FeCmdEncoder cmd = fe_enc_begin(render);
+	while (!fe_window_isclosed(render)) { /* TODO: make window module */
+		FeCmdEncoder enc = fe_enc_begin(render);
     FeRenderPassColorAttachment clear = {
       .load_op = FER_LOADOP_CLEAR,
 			.clear_color = {0.1f, 0.1f, 0.2f, 1.0f},
@@ -56,7 +56,7 @@ int main()
       .color_attachment_count = 1
 		};
 
-    FeRenderEncoder render_enc = fe_cmd_begin_render_pass(cmd, &pass);
+    FeRenderEncoder render_enc = fe_cmd_begin_render_pass(enc, &pass);
 
 		//fe_pass(cmd, &pass) {
     fe_render_set_viewport(render_enc, &(FeViewport){WINDOW_WIDTH,WINDOW_HEIGHT});
@@ -71,8 +71,8 @@ int main()
 
     fe_render_draw(render_enc, &draw_desc);
     fe_render_end(render_enc);
-    fe_cmd_end(cmd);
-    fe_cmd_submit(cmd);
+    fe_enc_end(enc);
+    fe_enc_submit(enc);
     fe_surface_present(render);
 		//}
 

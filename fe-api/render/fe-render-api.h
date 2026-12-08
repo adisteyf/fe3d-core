@@ -197,14 +197,14 @@ typedef struct {
 
 FeCmdEncoder fe_enc_begin(FeRender);
 FeCmdBuffer *fe_cmd_begin(FeRender);
-void fe_cmd_submit(FeCmdEncoder);
+void fe_enc_submit(FeCmdEncoder);
 void fe_render_set_viewport(FeRenderEncoder, FeViewport*);
 void fe_render_set_scissor(FeRenderEncoder, FeRect2D*);
 void fe_render_draw(FeRenderEncoder, FeDrawDesc*);
 void fe_render_end(FeRenderEncoder);
 void fe_surface_present(FeRender);
 
-/* window tier */
+/* window tier TODO: make window module */
 /**
  * @brief is window closed
  * @return 1 if window was closed and 0 if it wasn't
@@ -212,11 +212,11 @@ void fe_surface_present(FeRender);
 int fe_window_isclosed(FeRender);
 
 FeRenderEncoder fe_cmd_begin_render_pass(FeCmdEncoder, FeRenderPassDesc*);
-void         fe_cmd_end(FeCmdEncoder);
+void         fe_enc_end(FeCmdEncoder);
 
 /**
- * @brief sumbits @ref FeCmdEncoder to GPU
- * submits command buffer to GPU & destroys @ref FeCmdEncoder
+ * @brief sumbits @ref FeCmdBuffer to backend
+ * submits command buffer to backend
  */
 void         (*fe_submit)(FeRender, FeCmdBuffer *);
 void         (*fe_execute)(FeRender, FeCmd *);
