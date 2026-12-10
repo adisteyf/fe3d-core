@@ -187,7 +187,7 @@ FeBuffer fe_create_buffer(FeRender _ctx, const FeBufferDesc *desc)
   return h;
 }
 
-int fe_check_buffer(FeRender _ctx, FeBuffer h)
+int fe_check_object(FeRender _ctx, FeBuffer h)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
   if (fe_object_index(h) >= ctx->info->count) return 0;
@@ -210,7 +210,7 @@ void fe_bind_vertex_buffer(FeCmdBuffer *cmd, FeBuffer buf)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(cmd->render);
 
-  if (fe_check_buffer(cmd->render, buf) != FE_OK) {
+  if (fe_check_object(cmd->render, buf) != FE_OK) {
     __FEDL_LOG(ctx->logfd, "[ERROR] invalid buffer id=%u\n", fe_object_index(buf))
     return;
   }
@@ -226,7 +226,7 @@ void fe_bind_vertex_buffer(FeCmdBuffer *cmd, FeBuffer buf)
 void fe_destroy_buffer(FeRender _ctx, FeBuffer buf)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
-  if (fe_check_buffer(_ctx, buf) != FE_OK) {
+  if (fe_check_object(_ctx, buf) != FE_OK) {
     __FEDL_LOG(ctx->logfd, "[ERROR] free invalid buffer id=%u\n", fe_object_index(buf))
     return;
   }
@@ -277,7 +277,7 @@ FeShaderModule fe_create_shader_module(FeRender _ctx, const FeShaderModuleDesc *
 void fe_destroy_shader_module(FeRender _ctx, FeShaderModule h)
 {
   FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
-  if (fe_check_buffer(_ctx, h) != FE_OK) {
+  if (fe_check_object(_ctx, h) != FE_OK) {
     __FEDL_LOG(ctx->logfd, "[ERROR] free invalid buffer id=%u\n", fe_object_index(h))
     return;
   }
@@ -294,3 +294,55 @@ void fe_destroy_shader_module(FeRender _ctx, FeShaderModule h)
   free(obj->shader_module.code);
   fe_free_object(ctx->info, h);
 }
+
+FePipeline fe_create_pipeline(FeRender _ctx, const FePipelineDesc *desc)
+{
+  FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
+  if (!desc || !desc->vs.module || desc->vs.entry[0]==0 || !desc->fs.module || desc->fs.entry[0]==0) {
+    __FEDL_LOG(ctx->logfd, "[ERROR] invalid pipeline desc\n")
+    return 0;
+  }
+
+  FeBuffer h = fe_create_object(ctx->info);
+  uint32_t id = fe_object_index(h);
+  NullObject *b = &ctx->info->objects[id];
+  b->object = malloc(sizeof(FeRenderObject));
+  FeRenderObject *obj = b->object;
+  __FEDL_LOG(ctx->logfd, "[INFO] got FeRenderObject h=%p\n", obj);
+
+  obj->pipeline.vertex_shader = desc->vs.module;
+  obj->pipeline.fragment_shader = desc->fs.module;
+  memcpy(obj->pipeline.vertex_entry, desc->vs.entry, 32);
+  memcpy(obj->pipeline.fragment_entry, desc->fs.entry, 32);
+
+  FeCmd c = {
+    .type = FE_CMD_CREATE_PIPELINE,
+  };
+
+  c.create_pipeline.h = h;
+  c.create_pipeline.desc = *desc;
+  fe_execute(_ctx, &c);
+
+  return h;
+}
+
+void fe_destroy_pipeline(FeRender _ctx, FePipeline h)
+{
+  FeRenderImpl *ctx = FE_GET_RENDER_IMPL(_ctx);
+  if (fe_check_object(_ctx, h) != FE_OK) {
+    __FEDL_LOG(ctx->logfd, "[ERROR] free invalid pipeline id=%u\n", fe_object_index(h))
+    return;
+  }
+
+  FeCmd c = {
+    .type = FE_CMD_DESTROY_PIPELINE
+  };
+
+  c.destroy_pipeline.h = h;
+  fe_execute(_ctx, &c);
+  NullObject *b = &ctx->info->objects[fe_object_index(h)];
+  FeRenderObject *obj = b->object;
+  obj->shader_module.code_size = 0;
+  fe_free_object(ctx->info, h);
+}
+

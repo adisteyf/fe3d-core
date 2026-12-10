@@ -22,6 +22,13 @@ typedef struct {
       uint32_t code_size;
       FeShaderCodeType type;
     } shader_module;
+
+    struct {
+      FeShaderModule vertex_shader;
+      char vertex_entry[32];
+      FeShaderModule fragment_shader;
+      char fragment_entry[32];
+    } pipeline;
   };
 } FeRenderObject;
 

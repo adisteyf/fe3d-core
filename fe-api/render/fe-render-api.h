@@ -111,6 +111,8 @@ typedef enum {
 	FE_CMD_END_PASS,
 	FE_CMD_BIND_PIPELINE,
 
+  FE_CMD_CREATE_PIPELINE,
+  FE_CMD_DESTROY_PIPELINE,
   FE_CMD_CREATE_SHADER_MODULE,
   FE_CMD_DESTROY_SHADER_MODULE,
   FE_CMD_CREATE_BUFFER,
@@ -134,6 +136,10 @@ typedef struct {
     } create_buffer;
 
     struct {
+      FeBuffer h;
+    } destroy_buffer;
+
+    struct {
       FeShaderModule h;
       FeShaderModuleDesc desc;
     } create_shader_module;
@@ -143,8 +149,13 @@ typedef struct {
     } destroy_shader_module;
 
     struct {
-      FeBuffer h;
-    } destroy_buffer;
+      FePipeline h;
+      FePipelineDesc desc;
+    } create_pipeline;
+
+    struct {
+      FePipeline h;
+    } destroy_pipeline;
 
     struct {
       FeBuffer h;

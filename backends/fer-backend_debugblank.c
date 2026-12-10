@@ -100,6 +100,43 @@ fe_cmd_destroy_shader_module(FeRenderImpl *nctx, FeCmd *c)
       //(char*)obj->shader_module.code)
 }
 
+static inline void
+fe_cmd_create_pipeline(FeRenderImpl *nctx, FeCmd *c)
+{
+  FePipeline h = c->create_pipeline.h;
+  uint32_t ind = fe_object_index(h);
+
+  NullObject *b = &nctx->info->objects[ind];
+  FeRenderObject *obj = b->object;
+  const FePipelineDesc *desc = &c->create_pipeline.desc;
+
+  __FEDL_LOG(nctx->logfd, "create pipeline handle=%zu vs_entry=%s fs_entry=%s vs_module=%zu fs_module=%zu\n",
+      c->create_pipeline.h,
+      obj->pipeline.vertex_entry,
+      obj->pipeline.fragment_entry,
+      obj->pipeline.vertex_shader,
+      obj->pipeline.fragment_shader
+  )
+}
+
+static inline void
+fe_cmd_destroy_pipeline(FeRenderImpl *nctx, FeCmd *c)
+{
+  FeShaderModule h = c->destroy_pipeline.h;
+  uint32_t ind = fe_object_index(h);
+
+  NullObject *b = &nctx->info->objects[ind];
+  FeRenderObject *obj = b->object;
+
+  __FEDL_LOG(nctx->logfd, "destroy pipeline handle=%zu vs_entry=%s fs_entry=%s vs_module=%zu fs_module=%zu\n",//code=%s\n",
+      c->destroy_pipeline.h,
+      obj->pipeline.vertex_entry,
+      obj->pipeline.fragment_entry,
+      obj->pipeline.vertex_shader,
+      obj->pipeline.fragment_shader
+  )
+}
+
 void fe_execute_debugblank(FeRender ctx, FeCmd *c)
 {
   FeRenderImpl *nctx = FE_GET_RENDER_IMPL(ctx);
@@ -132,6 +169,18 @@ case FE_CMD_CREATE_SHADER_MODULE:
 case FE_CMD_DESTROY_SHADER_MODULE:
 {
   fe_cmd_destroy_shader_module(nctx, c);
+  break;
+}
+
+case FE_CMD_CREATE_PIPELINE:
+{
+  fe_cmd_create_pipeline(nctx, c);
+  break;
+}
+
+case FE_CMD_DESTROY_PIPELINE:
+{
+  fe_cmd_destroy_pipeline(nctx, c);
   break;
 }
   }
