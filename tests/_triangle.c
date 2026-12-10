@@ -12,7 +12,15 @@ int main()
     .path = "./libfer-backend_debugblank",
   };
 
+  FeWindowDesc window_desc = {
+    .viewport = &(FeViewport){WINDOW_WIDTH,WINDOW_HEIGHT},
+    .title = "test triangle"
+  };
+
   FeRender render = fe_create_render(&render_desc);
+  FeWindow window = fe_create_window(&window_desc);
+  fe_render_attach_window(render, window);
+
 	float vertices[] = {
 		0.0f, 0.5f,
 	 -0.5f,-0.5f,
@@ -44,7 +52,8 @@ int main()
 	};
 	FePipeline pipeline = fe_create_pipeline(render, &pipeline_desc);
 
-	while (!fe_window_isclosed(render)) { /* TODO: make window module */
+	while (!fe_window_isclosed(window)) { /* TODO: make window module */
+    fe_window_poll_events(window);
 		FeCmdEncoder enc = fe_enc_begin(render);
     FeRenderPassColorAttachment clear = {
       .load_op = FER_LOADOP_CLEAR,
@@ -83,6 +92,8 @@ int main()
   fe_destroy_pipeline(render, pipeline);
   fe_destroy_shader_module(render, shader);
   fe_destroy_buffer(render, vbuf);
+  fe_render_detach_window(render);
+  fe_destroy_window(window);
 	fe_destroy_render(render);
 	return 0;
 }

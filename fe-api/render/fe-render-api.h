@@ -42,6 +42,8 @@ typedef struct {
 //int fe_render_api(char *path, void *outfd);
 FeRenderAPI (*fe_renderapi_version)(void);
 
+typedef uint64_t FeWindow;
+
 /*
  * @brief creates context
  * @return context
@@ -184,6 +186,18 @@ typedef struct {
   uint64_t x,y,width,height;
 } FeRect2D;
 
+/* TODO: create window module */
+typedef struct {
+  FeViewport viewport;
+  char title[80];
+} FeWindowDesc;
+
+FeWindow fe_create_window(FeWindowDesc *desc);
+void fe_destroy_window(FeWindow window);
+void fe_render_attach_window(FeRender render, FeWindow window);
+void fe_render_detach_window(FeRender render);
+void fe_window_poll_events(FeWindow window);
+
 typedef struct {
   FeBuffer buffer;
   uint64_t offset;
@@ -209,7 +223,7 @@ void fe_surface_present(FeRender);
  * @brief is window closed
  * @return 1 if window was closed and 0 if it wasn't
  */
-int fe_window_isclosed(FeRender);
+int fe_window_isclosed(FeWindow);
 
 FeRenderEncoder fe_cmd_begin_render_pass(FeCmdEncoder, FeRenderPassDesc*);
 void         fe_enc_end(FeCmdEncoder);
